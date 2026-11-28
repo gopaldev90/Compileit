@@ -1,0 +1,3 @@
+#ye file compileit ne bnayi. yahan flags likho
+build
+--release

@@ -47,6 +47,24 @@ pub fn checkup() -> bool {
     }
     all_installed
 }
+
+pub fn getflags(default_code_dir: &std::path::Path)->Vec<String> {
+    let flags_file = default_code_dir.join("flags.txt");
+    if !flags_file.exists() {
+        let _ = std::fs::write(&flags_file, "#ye file compileit ne bnayi. yahan flags likho\n");
+    }
+    let flags = std::fs::read_to_string(flags_file)
+    .map(|content| {
+        content
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .map(String::from)
+        .collect::<Vec<_>>()
+    })
+    .unwrap_or_default();
+    return flags;
+}
 pub fn generalise(mut v: u128) -> (String, u128) {
     let units = [
         ("Microseconds", 1000),

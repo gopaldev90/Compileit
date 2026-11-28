@@ -1,27 +1,11 @@
 use crate::utils;
 
-fn getflags(default_code_dir: &std::path::Path)->Vec<String> {
-    let flags_file = default_code_dir.join("flags.txt");
-    if !flags_file.exists() {
-        let _ = std::fs::write(&flags_file, "#ye file compileit ne bnayi. yahan flags likho\n");
-    }
-    let flags = std::fs::read_to_string(flags_file)
-    .map(|content| {
-        content
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .map(String::from)
-        .collect::<Vec<_>>()
-    })
-    .unwrap_or_default();
-    return flags;
-}
+
 pub fn compile_single(file: &str, default_code_dir: &std::path::Path, extension: &str,) -> Result<(), String> {
     utils::changdir(&default_code_dir);
     utils::checkfileastitv(file);
     let file_path = utils::replaceunderscore(&file);
-    let flags = getflags(default_code_dir);
+    let flags = utils::getflags(default_code_dir);
     let output_name = file_path.with_extension(extension);
     if let Ok(status) = std::process::Command::new("clang++").args(&flags).arg(&file_path).arg("-o").arg(&output_name).status() {
         if !status.success() {
@@ -49,7 +33,6 @@ pub fn compile_project(prjd: &std::path::Path, default_code_dir: &std::path::Pat
     let output_name = std::path::PathBuf::from(format!("{}.{}", prjd.display(), extension));
     let outputbinpath=src_dir.join(&output_name);
     let file_path = utils::replaceunderscore(&prjd.display().to_string()).join(&mainfilename);
-    let flags = getflags(src_dir);
     let mut copyganna = utils::copy_dir(&src_dir, &home_project)?;
     if extracomlib.exists(){
         copyganna += utils::copy_dir(&extracomlib,&home_project.join(extracomlib.file_name().unwrap()))?;
@@ -58,6 +41,7 @@ pub fn compile_project(prjd: &std::path::Path, default_code_dir: &std::path::Pat
         utils::info("nothing changed. not building binary");
         return Ok(());
     }
+    let flags = utils::getflags(src_dir);
     utils::changdir(&home);
     let status = std::process::Command::new("clang++").args(&flags).arg(&file_path).arg("-o").arg(&output_name).status()?;
     if !status.success() {

@@ -58,6 +58,7 @@ pub fn compile_project(default_code_dir: &std::path::Path, home: &std::path::Pat
         utils::info("nothing changed. not building binary");
         return Ok(());
     }
+    let flags = utils::getflags(&default_code_dir_project_root);
     utils::changdir(&home_project);
     if mode {
         let status = std::process::Command::new("cargo")
@@ -65,7 +66,7 @@ pub fn compile_project(default_code_dir: &std::path::Path, home: &std::path::Pat
         .status()?;
         std::process::exit(status.code().unwrap_or(1));
     }
-    let status = std::process::Command::new("cargo").args(["build", "--release"]).status()?;
+    let status = std::process::Command::new("cargo").args(flags).status()?;
     if !status.success() {
         return Err("Build failed".into());
     }
