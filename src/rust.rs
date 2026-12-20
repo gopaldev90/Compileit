@@ -76,7 +76,6 @@ pub fn compile_project(
         if !status.success() {
             return Err("Cargo run failed".into());
         }
-
         return Ok(());
     }
     let flags = utils::getflags(&project_root);

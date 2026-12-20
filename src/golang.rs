@@ -3,26 +3,23 @@ use std::process::Command;
 use crate::utils;
 
 
+
 pub fn compile_project(
     default_code_dir: &std::path::Path,
     home: &std::path::Path,
     extension: &str,
     prjd: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
     let project_dir = Path::new(prjd);
     let src_dir = default_code_dir.join(project_dir);
     let home_project = home.join(project_dir);
-
     utils::checksrcexists(
         &src_dir,
         default_code_dir,
         project_dir,
     )?;
-
     let mainfilename = "main.go";
     let mainfilepath = src_dir.join(mainfilename);
-
     if !mainfilepath.exists() {
         utils::error(&format!(
             "{} not found in {}",
@@ -31,18 +28,15 @@ pub fn compile_project(
         ));
         return Err("main.go does not exist".into());
     }
-
     let output_name = format!("{}.{}", prjd, extension);
     let outputbinpath = src_dir.join(&output_name);
-
-    let flags = utils::getflags(&src_dir);
-
-    // Initialize Go module if necessary.
+    let copy_count = utils::copy_dir(
+        &src_dir,
+        &home_project,
+    )?;
     let gomod = home_project.join("go.mod");
-
     if !gomod.exists() {
         std::fs::create_dir_all(&home_project)?;
-
         let status = Command::new("go")
             .args(["mod", "init", prjd])
             .current_dir(&home_project)
@@ -52,36 +46,28 @@ pub fn compile_project(
             return Err("Go module initialization failed".into());
         }
     }
-
-    // Add Go output arguments.
-    let mut args = flags;
-
+    let mut args = utils::getflags(&src_dir);
     args.extend([
         "-o".to_string(),
         output_name.clone(),
     ]);
-
     if !utils::compile_common(
-        &src_dir,
         &home_project,
         &outputbinpath,
         "go",
         &args,
+        copy_count,
     )? {
         return Ok(());
     }
-
     let compiled_binary = home_project.join(&output_name);
-
     if !compiled_binary.exists() {
         return Err("Compiled binary not found".into());
     }
-
     utils::move_file(
         &compiled_binary,
         &outputbinpath,
     )?;
-
     Ok(())
 }
 
