@@ -5,6 +5,7 @@ use sha2:: {
 };
 use std::io::Read;
 use colored::*;
+#[derive(PartialEq)]
 pub enum CopyState {
     Owerwrite,
     Copy,
@@ -18,6 +19,30 @@ pub enum BhasaPrakaar {
     Java,
     ReactVite,
     Unknown
+}
+
+use std::process::Command;
+
+pub fn compile_common(
+    source_dir: &Path,
+    build_dir: &Path,
+    output_path: &Path,
+    compiler: &str,
+    args: &[String],
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let copied = copy_dir(source_dir, build_dir)?;
+    if copied == 0 && output_path.exists() {
+        info("nothing changed. not building binary");
+        return Ok(false);
+    }
+    changdir(build_dir);
+    let status = Command::new(compiler)
+        .args(args)
+        .status()?;
+    if !status.success() {
+        return Err("Compilation failed".into());
+    }
+    Ok(true)
 }
 
 pub fn success(msg: &str) {
