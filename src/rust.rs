@@ -50,7 +50,7 @@ pub fn compile_project(default_code_dir: &std::path::Path, home: &std::path::Pat
                 }
             }
         }else if file!=cargolofkname{
-            println!("{file} nhin mili");
+            println!("{file} not found");
             return Err(Box::new(std::io::Error::new(std::io::ErrorKind::Other, "file not mili",)));
         }
     }

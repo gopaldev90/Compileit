@@ -60,7 +60,7 @@ EOF
     fi
 
     echo "Installation complete."
-    echo "Run: compileit --help"
+    echo "Run: compileit -help"
 }
 
 main "$@"

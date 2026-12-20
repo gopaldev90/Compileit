@@ -171,8 +171,8 @@ fn recursive_scan(dir: &Path) -> std::io::Result<BhasaPrakaar> {
 
 pub fn checksrcexists(src_dir: &std::path::Path, default_code_dir: &std::path::Path, prjd: &std::path::Path)->Result<(), Box<dyn std::error::Error>> {
     if !src_dir.exists() {
-        println!("{} project hai hee nhin", prjd.display());
-        println!("ismain {}", default_code_dir.display());
+        println!("{} project not found", prjd.display());
+        println!("in {}", default_code_dir.display());
         return Err("src_dir does not exist".to_string().into());
     }
     Ok(())

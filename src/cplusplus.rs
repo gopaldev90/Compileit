@@ -27,7 +27,7 @@ pub fn compile_project(prjd: &std::path::Path, default_code_dir: &std::path::Pat
     let extracomlib=std::path::PathBuf::from("/storage/emulated/0/Codes/cplusplus/lib");
     utils::checksrcexists(&src_dir,&default_code_dir,&prjd)?;
     if !mainfilepath.exists() {
-        utils::error(&format!("{} nhin mili {}", mainfilename, src_dir.display()));
+        utils::error(&format!("{} not found {}", mainfilename, src_dir.display()));
         return Err("mainfilename does not exist".to_string().into());
     }
     let output_name = std::path::PathBuf::from(format!("{}.{}", prjd.display(), extension));

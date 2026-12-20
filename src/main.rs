@@ -293,7 +293,7 @@ fn main() {
     let aarambh = std::time::Instant::now();
     let safalparin = sambhaalo_input(&args, &extension);
     let (unit, lga) = utils::generalise(aarambh.elapsed().as_micros().into());
-    utils::info(&format!("samay lga({}): {:.2}", unit, lga));
+    utils::info(&format!("time taken({}): {:.2}", unit, lga));
     let exitcode: i32=match safalparin {
         ParinPrakaar::SangrahitVifal => {
             utils::error("sangrahit vifal");
