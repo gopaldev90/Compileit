@@ -1,25 +1,36 @@
 use crate::utils;
 use toml;
-fn tomlcontprjnam(file_path:std::path::PathBuf,project_dir:&std::path::Path)->Result<(),Box<dyn std::error::Error>>{
-    let content = std::fs::read_to_string(&file_path)?;
-    let value: toml::Value = toml::from_str(&content)?;
-    let name = value["package"]["name"].as_str().unwrap();
-    if name!=project_dir.display().to_string(){
-        utils::error(&format!(
-            r#"Project name mismatch:
-          Directory : {}
-          Cargo.toml: {}
-        
-        Rename the directory or update package.name in Cargo.toml."#,
-            project_dir.display(),
-            name
-        ));
-        Err(Box::new(std::io::Error::new(std::io::ErrorKind::Other, "",)))
-    }else{
-        Ok(())
-    }
-}
 
+fn tomlcontprjnam(file_path: std::path::PathBuf) -> Result<String, Box<dyn std::error::Error>> {
+    let content = std::fs::read_to_string(&file_path)
+        .map_err(|e| {
+            utils::error(&format!(
+                "Failed to read Cargo.toml: {}",
+                e
+            ));
+            e
+        })?;
+
+    let value: toml::Value = toml::from_str(&content)
+        .map_err(|e| {
+            utils::error(&format!(
+                "Failed to parse Cargo.toml: {}",
+                e
+            ));
+            e
+        })?;
+
+    let name = value
+        .get("package")
+        .and_then(|p| p.get("name"))
+        .and_then(|n| n.as_str())
+        .ok_or_else(|| {
+            let msg = "Missing or invalid package.name in Cargo.toml";
+            utils::error(msg);
+            std::io::Error::new(std::io::ErrorKind::InvalidData, msg)
+        })?;
+    Ok(name.to_string())
+}
 
 pub fn compile_project(
     default_code_dir: &std::path::Path,
@@ -36,7 +47,6 @@ pub fn compile_project(
     let dest_dir = project_root.clone();
     let exe_name = format!("{prjd}.{extension}");
     let release_dir = home_project.join("target/release");
-    let original_bin = release_dir.join(prjd);
     let renamed_bin = release_dir.join(&exe_name);
     let outputbinpath = dest_dir.join(&exe_name);
     let cargo_lock = "Cargo.lock";
@@ -45,10 +55,7 @@ pub fn compile_project(
         default_code_dir,
         &project_dir.to_path_buf(),
     )?;
-    tomlcontprjnam(
-        project_root.join("Cargo.toml"),
-        project_dir,
-    )?;
+    let projectnamestring=tomlcontprjnam(project_root.join("Cargo.toml"),)?;
     let mut copy_count = utils::copy_dir(&src_dir, &home_src)?;
     for file in ["Cargo.toml", cargo_lock] {
         let src = project_root.join(file);
@@ -86,6 +93,7 @@ pub fn compile_project(
     if !status.success() {
         return Err("Build failed".into());
     }
+    let original_bin = release_dir.join(projectnamestring);
     std::fs::rename(&original_bin, &renamed_bin)?;
     utils::copy_file(
         &home_project.join(cargo_lock),
